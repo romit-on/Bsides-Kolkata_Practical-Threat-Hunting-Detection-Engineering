@@ -1,0 +1,30 @@
+title: Local Account Created With ARTEX Probe Naming
+id: 2e9a6c48-4b1d-4f3e-b7a2-6c0d8e5f1a94
+status: experimental
+description: >
+  ARTEX agents create accounts with recognisable names such as ArtexProbe,
+  qa_probe_* or qa.audit29a when establishing a foothold. Elasticsearch
+  wildcard fields are case-sensitive, so case variants are listed.
+references:
+  - https://blog.malwaremustdie.org/2026/11/mmd-072-2026-artex-detection-signature.html
+author: BsidesLab workshop
+date: 2026-12-03
+tags:
+  - attack.persistence
+  - attack.t1136.001
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 4720
+    TargetUserName|contains:
+      - 'artex'
+      - 'Artex'
+      - 'ARTEX'
+      - 'qa_probe'
+      - 'qa.audit'
+  condition: selection
+falsepositives:
+  - None expected
+level: high

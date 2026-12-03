@@ -1,0 +1,36 @@
+title: Database Engine Writes A Server-Side Script File
+id: c1f4e8b2-6a3d-4e97-b5c0-8d2a7f1e4b63
+status: experimental
+description: >
+  A database server process creating a web script (.php, .jsp, .aspx) is the
+  footprint of SQL-injection-to-web-shell (SELECT ... INTO OUTFILE, xp_cmdshell
+  echo, COPY TO). Observed in ARTEX intrusions. Database engines have no
+  legitimate reason to write into a web root.
+references:
+  - https://threatdefence.com/article/artex-agentic-attack-framework-detection-hunting
+author: BsidesLab workshop
+date: 2026-12-03
+tags:
+  - attack.persistence
+  - attack.t1505.003
+  - attack.initial_access
+  - attack.t1190
+logsource:
+  product: windows
+  category: file_event
+detection:
+  selection:
+    Image|endswith:
+      - '\mysqld.exe'
+      - '\sqlservr.exe'
+      - '\postgres.exe'
+    TargetFilename|endswith:
+      - '.php'
+      - '.jsp'
+      - '.jspx'
+      - '.asp'
+      - '.aspx'
+  condition: selection
+falsepositives:
+  - None expected
+level: critical

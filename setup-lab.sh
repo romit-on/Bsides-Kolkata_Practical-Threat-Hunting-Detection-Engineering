@@ -27,6 +27,13 @@ required=(
     "generator/generate.py"
     "generator/generate_sidecopy.py"
     "generator/generate_shadowcopy.py"
+    "generator/generate_artex.py"
+    "generator/generate_suricata.py"
+    "generator/generate_yara.py"
+    "generator/generate_intel.py"
+    "suricata/rules/bsideslab.rules"
+    "yara/rules/artex.yar"
+    "yara/rules/sidecopy.yar"
     "yara/Dockerfile"
     "yara/make_fixtures.py"
     "yara/rules/clickfix.yar"
@@ -251,6 +258,46 @@ else
 fi
 
 # ---------------------------------------------------------------------------
+# 8d. Append the ARTEX (agentic AI framework) scenario pack
+# ---------------------------------------------------------------------------
+step "Generating and loading the ARTEX scenario..."
+if $DC run --rm --build generator python -u generate_artex.py; then
+    ok "ARTEX scenario appended to the lab index."
+else
+    warn "ARTEX scenario generator failed; earlier datasets are unaffected."
+fi
+
+# ---------------------------------------------------------------------------
+# 8e. Suricata EVE logs for all scenarios (reads the traffic loaded above)
+# ---------------------------------------------------------------------------
+step "Generating Suricata IDS logs (alerts from suricata/rules/bsideslab.rules)..."
+if $DC run --rm --build generator python -u generate_suricata.py; then
+    ok "Suricata EVE logs appended to the lab index."
+else
+    warn "Suricata log generator failed; earlier datasets are unaffected."
+fi
+
+# ---------------------------------------------------------------------------
+# 8f. YARA triage-sweep results for all scenarios
+# ---------------------------------------------------------------------------
+step "Generating YARA triage-sweep results (rules in yara/rules/)..."
+if $DC run --rm --build generator python -u generate_yara.py; then
+    ok "YARA scan results appended to the lab index."
+else
+    warn "YARA result generator failed; earlier datasets are unaffected."
+fi
+
+# ---------------------------------------------------------------------------
+# 8g. Threat-intel indicator index (bsideslab-intel)
+# ---------------------------------------------------------------------------
+step "Loading the threat-intel indicator index..."
+if $DC run --rm --build generator python -u generate_intel.py; then
+    ok "Threat-intel index bsideslab-intel loaded."
+else
+    warn "Threat-intel loader failed; the lab index is unaffected."
+fi
+
+# ---------------------------------------------------------------------------
 # 9. Build & Run the YARA Test Bench
 # ---------------------------------------------------------------------------
 step "Running the YARA test bench (expecting 3 matches)..."
@@ -273,7 +320,8 @@ else
 fi
 echo " Username   : elastic"
 echo " Password   : ${elastic_pass}"
-echo " Data View  : ClickFix Lab (clickfix-lab) -> set time range to 'Last 7 days'"
+echo " Data View  : BsidesLab (index bsideslab) -> set time range to 'Last 7 days'"
+echo " Intel View : BsidesLab Intel (index bsideslab-intel)"
 echo "------------------------------------------------------------"
 echo " Stop lab (keeps data)  : $DC stop"
 echo " Wipe lab (fresh reset) : $DC down -v"

@@ -1,0 +1,27 @@
+title: ARTEX Forged Authentication Inputs (alg none JWT, invalid OAuth state)
+id: 9e2c4a61-5d3b-4b8e-8f0a-2c7d1e6b3a92
+status: experimental
+description: >
+  Agentic attack frameworks probe login flows with unsigned JWTs (header
+  {"alg":"none"}, base64 eyJhbGciOiJub25lIn0) and fabricated OAuth callbacks
+  (state=notvalidb64!!). Legitimate clients never send either.
+references:
+  - https://blog.malwaremustdie.org/2026/11/mmd-072-2026-artex-detection-signature.html
+author: BsidesLab workshop
+date: 2026-12-03
+tags:
+  - attack.credential_access
+  - attack.t1606.001
+  - attack.initial_access
+  - attack.t1190
+logsource:
+  category: webserver
+detection:
+  selection:
+    url.query|contains:
+      - 'eyJhbGciOiJub25lIn0'
+      - 'state=notvalidb64!!'
+  condition: selection
+falsepositives:
+  - Authorised penetration tests of the authentication flow
+level: high

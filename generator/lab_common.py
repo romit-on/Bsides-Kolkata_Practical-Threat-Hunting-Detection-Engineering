@@ -13,7 +13,7 @@ from urllib.parse import urlsplit
 
 ES_URL = os.environ.get("ES_URL", "http://localhost:9200").rstrip("/")
 KIBANA_URL = os.environ.get("KIBANA_URL", "http://kibana:5601").rstrip("/")
-INDEX = os.environ.get("INDEX", "clickfix-lab")
+INDEX = os.environ.get("INDEX", "bsideslab")
 SEED = int(os.environ.get("SEED", "4821"))
 DRY_RUN = os.environ.get("DRY_RUN", "0") == "1"
 LABEL_TRUTH = os.environ.get("LABEL_TRUTH", "0") == "1"

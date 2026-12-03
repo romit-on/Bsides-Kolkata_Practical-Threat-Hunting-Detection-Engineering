@@ -1,0 +1,30 @@
+title: Unsigned DLL Loaded By Masquerading Svchost.exe (BLOODALCHEMY Side-Loading)
+id: 8f2b5d71-3e9c-4a6d-b1f8-6c0e4a2d9b17
+status: experimental
+description: >
+  An unsigned DLL loaded into an svchost.exe that runs outside System32 is
+  DLL side-loading. Matches the BLOODALCHEMY loader graphics-hook-filter64.dll
+  (VAPOR PANDA, after ARTEX access) and other renamed-binary loaders.
+references:
+  - https://www.crowdstrike.com/en-us/blog/vapor-panda-uses-artex-to-scale-global-campaign/
+author: BsidesLab workshop
+date: 2026-12-03
+tags:
+  - attack.defense_evasion
+  - attack.persistence
+  - attack.t1574.002
+logsource:
+  product: windows
+  category: image_load
+detection:
+  selection:
+    Image|endswith: '\svchost.exe'
+    Signed: 'false'
+  filter_legit:
+    Image|startswith:
+      - 'C:\Windows\System32\'
+      - 'C:\Windows\SysWOW64\'
+  condition: selection and not filter_legit
+falsepositives:
+  - None expected
+level: high

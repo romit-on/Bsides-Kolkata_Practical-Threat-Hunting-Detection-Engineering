@@ -1,0 +1,51 @@
+title: Web Or Database Service Spawns Shell Or Discovery Tool
+id: 7d3b9a05-2e6f-4c18-8a4d-b9e1f0c6a2d8
+status: experimental
+description: >
+  A web server worker (w3wp, php-cgi, httpd, nginx, tomcat, node) or database
+  engine starting a shell or a discovery tool is the classic web-shell signal.
+  The lab includes a legitimate case - the portal resizes KYC images by
+  calling ImageMagick through cmd.exe - handled by filter_imagemagick. Run the
+  rule once without the filter to see why it exists.
+references:
+  - https://threatdefence.com/article/artex-agentic-attack-framework-detection-hunting
+author: BsidesLab workshop
+date: 2026-12-03
+tags:
+  - attack.persistence
+  - attack.t1505.003
+  - attack.execution
+  - attack.t1059.003
+  - attack.discovery
+  - attack.t1033
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  selection_parent:
+    ParentImage|endswith:
+      - '\w3wp.exe'
+      - '\php-cgi.exe'
+      - '\httpd.exe'
+      - '\nginx.exe'
+      - '\tomcat9.exe'
+      - '\node.exe'
+      - '\sqlservr.exe'
+      - '\mysqld.exe'
+  selection_child:
+    Image|endswith:
+      - '\cmd.exe'
+      - '\powershell.exe'
+      - '\whoami.exe'
+      - '\net.exe'
+      - '\nltest.exe'
+      - '\tasklist.exe'
+      - '\systeminfo.exe'
+      - '\curl.exe'
+      - '\certutil.exe'
+  filter_imagemagick:
+    CommandLine|contains: 'magick.exe'
+  condition: all of selection_* and not filter_imagemagick
+falsepositives:
+  - Web applications that legitimately shell out (image processing, PDF rendering) - add a filter per application
+level: high

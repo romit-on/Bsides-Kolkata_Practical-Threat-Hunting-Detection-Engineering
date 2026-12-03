@@ -1,0 +1,33 @@
+title: ARTEX Agent User-Agent Strings
+id: 5a7d0e3f-8b2c-4d61-a9f4-0e3b6c8d2f75
+status: experimental
+description: >
+  User-agents named in ARTEX intrusions. Agents choose them at run time, so
+  they rotate - treat a hit as high-confidence, a miss as meaningless.
+  norma/0.4 is the page-reading library shipped with every unmodified build
+  but other tools use it too, so it sits in a lower-confidence selection.
+  Elasticsearch keyword fields are case-sensitive, so the case variants seen
+  in the wild are listed explicitly.
+references:
+  - https://threatdefence.com/article/artex-agentic-attack-framework-detection-hunting
+author: BsidesLab workshop
+date: 2026-12-03
+tags:
+  - attack.reconnaissance
+  - attack.t1595.003
+logsource:
+  category: webserver
+detection:
+  selection_named:
+    user_agent.original|contains:
+      - 'artex'
+      - 'ARTEX'
+      - 'ArtEx'
+      - 'scopeweaver'
+      - 'spa-api-recon'
+  selection_library:
+    user_agent.original|startswith: 'norma/0.4'
+  condition: 1 of selection_*
+falsepositives:
+  - Other tools built on the norma page-reading library (selection_library only)
+level: high

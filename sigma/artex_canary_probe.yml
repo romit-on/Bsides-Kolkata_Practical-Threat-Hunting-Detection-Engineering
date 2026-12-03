@@ -1,0 +1,24 @@
+title: ARTEX Baseline Canary Request To Web Application
+id: 3b8f6d2a-1c4e-4f7a-9d21-7a6e0c5b4f10
+status: experimental
+description: >
+  ARTEX agents request a path that cannot exist before each guessing round to
+  learn the application's "not found" response. The published canary path is
+  /zzz-nonexistent-xyz123. Field names are ECS (the lab's IIS telemetry), so no
+  pipeline mapping is needed.
+references:
+  - https://threatdefence.com/article/artex-agentic-attack-framework-detection-hunting
+author: BsidesLab workshop
+date: 2026-12-03
+tags:
+  - attack.reconnaissance
+  - attack.t1595.003
+logsource:
+  category: webserver
+detection:
+  selection:
+    url.path: '/zzz-nonexistent-xyz123'
+  condition: selection
+falsepositives:
+  - None known; the path is an ARTEX artefact
+level: high

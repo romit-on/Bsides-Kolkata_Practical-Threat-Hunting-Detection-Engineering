@@ -1,4 +1,4 @@
-name: clickfix-lab
+name: bsideslab
 services:
   es:
     image: docker.elastic.co/elasticsearch/elasticsearch:8.15.3
@@ -65,7 +65,7 @@ services:
       - KIBANA_URL=http://kibana:5601
       - ES_USER=elastic
       - ES_PASS=${ELASTIC_PASSWORD}
-      - INDEX=clickfix-lab
+      - INDEX=bsideslab
       - SEED=4821
     depends_on:
       es:

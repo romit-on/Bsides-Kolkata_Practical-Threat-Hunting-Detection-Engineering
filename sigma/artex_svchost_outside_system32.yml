@@ -1,0 +1,30 @@
+title: Svchost.exe Running From Outside The Windows System Folders
+id: 4c6a1e93-7b2d-4f05-8e3c-1a9d5b7f2e46
+status: experimental
+description: >
+  svchost.exe only ever runs from System32 (or SysWOW64). A copy started from
+  anywhere else is masquerading. VAPOR PANDA deployed BLOODALCHEMY after ARTEX
+  access as a legitimate GameHook binary renamed svchost.exe that side-loads
+  graphics-hook-filter64.dll.
+references:
+  - https://www.crowdstrike.com/en-us/blog/vapor-panda-uses-artex-to-scale-global-campaign/
+author: BsidesLab workshop
+date: 2026-12-03
+tags:
+  - attack.defense_evasion
+  - attack.t1036.005
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  selection:
+    Image|endswith: '\svchost.exe'
+  filter_legit:
+    Image|startswith:
+      - 'C:\Windows\System32\'
+      - 'C:\Windows\SysWOW64\'
+      - 'C:\Windows\WinSxS\'
+  condition: selection and not filter_legit
+falsepositives:
+  - None expected
+level: high

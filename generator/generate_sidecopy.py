@@ -309,13 +309,13 @@ def ensure_data_view():
             return
     except Exception:
         pass  # Kibana may still be starting; try to create it below
-    body = {"data_view": {"id": INDEX, "title": INDEX, "name": f"ClickFix Lab ({INDEX})",
+    body = {"data_view": {"id": INDEX, "title": INDEX, "name": "BsidesLab",
                           "timeFieldName": "@timestamp"}, "override": True}
     last = None
     for _ in range(30):
         try:
             http("POST", f"{KIBANA_URL}/api/data_views/data_view", body, headers={"kbn-xsrf": "true"})
-            print(f"Kibana data view 'ClickFix Lab ({INDEX})' is ready")
+            print(f"Kibana data view 'BsidesLab' ({INDEX}) is ready")
             return
         except Exception as exc:
             last = exc
@@ -340,7 +340,7 @@ def main():
     load_append()
     ensure_data_view()
     print(HUNTS)
-    print("Done. Open Kibana > Discover, pick the ClickFix Lab data view, set the time range to the last 7 days.")
+    print("Done. Open Kibana > Discover, pick the BsidesLab data view, set the time range to the last 7 days.")
 
 
 if __name__ == "__main__":
