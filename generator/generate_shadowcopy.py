@@ -101,7 +101,7 @@ Test the detection (KQL, Discover search bar):
 
   process.name: (vssadmin.exe or WMIC.exe or wbadmin.exe) and process.command_line: (*delete*shadows* or *shadowcopy*delete* or *delete*catalog*)
 
-Expected: 6 events (3 processes) on WS-FIN-07 around 2026-11-28 02:33 UTC.
+Expected: 6 events (3 processes) on WS-FIN-07 around 02:33 UTC on the night after the ClickFix compromise.
 
 Naive version (FP demo) -- matches 'shadow' anywhere:
 
