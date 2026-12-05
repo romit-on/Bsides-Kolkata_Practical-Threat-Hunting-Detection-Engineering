@@ -90,16 +90,16 @@ PAYLOAD_EXT = re.compile(r"\.(exe|dll|bin|scr|ps1)$", re.I)
 
 # sid: (msg, classtype, priority, scenario, mitre, threshold_seconds or None, matcher)
 RULES = {
-    # ClickFix
-    9000001: ("BSIDESLAB CLICKFIX PowerShell user-agent fetching a .ps1 over HTTP", "trojan-activity", 1,
+    # ClickFix / ROMULUS / LegionLoader
+    9000001: ("BSIDESLAB CLICKFIX PowerShell UA fetching a ROMULUS /s/<token> stager", "trojan-activity", 1,
               "clickfix", "T1059.001", None,
-              lambda r: egress(r, "http") and "WindowsPowerShell/" in ua(r) and uri(r).endswith(".ps1")),
-    9000002: ("BSIDESLAB CLICKFIX PowerShell user-agent downloading a binary payload", "trojan-activity", 1,
+              lambda r: egress(r, "http") and "WindowsPowerShell/" in ua(r) and uri(r).startswith("/s/")),
+    9000002: ("BSIDESLAB CLICKFIX ROMULUS Route B archive fetch TLS to orbitflownetwork.lol", "trojan-activity", 1,
               "clickfix", "T1105", None,
-              lambda r: egress(r, "http") and "WindowsPowerShell/" in ua(r) and uri(r).endswith(".bin")),
-    9000003: ("BSIDESLAB CLICKFIX implant beacon GET /cdn/pixel.gif?id=", "command-and-control", 2,
+              lambda r: egress(r, "tls") and (r.get("sni") or "").lower().endswith("orbitflownetwork.lol")),
+    9000003: ("BSIDESLAB CLICKFIX LegionLoader C2 TLS to smashshape.com (POST /nfront.php)", "command-and-control", 2,
               "clickfix", "T1071.001", 600,
-              lambda r: egress(r, "http") and r.get("method") == "GET" and uri(r).startswith("/cdn/pixel.gif?id=")),
+              lambda r: egress(r, "tls") and (r.get("sni") or "").lower().endswith("smashshape.com")),
     9000004: ("BSIDESLAB POLICY Large outbound TLS upload (client sent more than 10 MB)", "policy-violation", 2,
               "clickfix", "T1041", 3600,
               lambda r: egress(r, "tls") and r.get("cbytes", 0) > 10_000_000),

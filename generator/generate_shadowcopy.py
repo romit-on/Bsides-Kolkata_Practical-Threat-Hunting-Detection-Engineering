@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Shadow copy deletion (T1490) scenario pack for the lab.
 
-Story continuation: roughly 17 hours after the ClickFix implant (SyncSvc) went
-live on WS-FIN-07, its operator returns at night and wipes the volume shadow
-copies with three different living-off-the-land binaries — vssadmin, WMIC and
-wbadmin — classic ransomware preparation (Inhibit System Recovery).
+Story continuation: roughly 17 hours after the ROMULUS carrier (LegionLoader)
+went live on WS-FIN-07, its operator returns at night and wipes the volume
+shadow copies with three different living-off-the-land binaries — vssadmin,
+WMIC and wbadmin — classic ransomware preparation (Inhibit System Recovery).
 
 Deliberate false positives are included for detection tuning: a legitimate
 nightly backup job on SRV-FS-01 (vssadmin create/list, wbadmin start backup)
@@ -31,18 +31,18 @@ def build_t1490():
     fs = BY_NAME["SRV-FS-01"]
     it = BY_NAME["WS-IT-01"]
 
-    implant = rf"C:\Users\{v['user']}\AppData\Roaming\SyncSvc\syncsvc.exe"
+    implant = rf"C:\Users\{v['user']}\AppData\Local\Temp\romx\xQ7bN2wR9m.exe"
+    CARRIER_SHA = "1f403ac059f172e99968ce96bd0ef1bd1981070b454e3e5d75a71368c3c8762a"
 
-    # night of 27->28 Nov: ~17h after the implant went live (T0 = 27 Nov 09:42)
+    # night after the ClickFix compromise: ~17h after the carrier went live
     base = T0.replace(hour=0, minute=0, second=0, microsecond=0) + timedelta(days=1, hours=2, minutes=33)
 
     def at(m, s=0):
         return base + timedelta(minutes=m, seconds=s, milliseconds=rnd.randint(0, 900))
 
-    # the implant relaunches via its Run key and reaches for the LOLBins
+    # the LegionLoader carrier relaunches via its Run key and reaches for the LOLBins
     expl = proc(v, "explorer", r"C:\Windows\Explorer.EXE")
-    imp = proc(v, implant, f'"{implant}" -bg', parent=expl, signed=False,
-               sha256=sha(f"implant-{SEED}"))
+    imp = proc(v, implant, f'"{implant}"', parent=expl, signed=False, sha256=CARRIER_SHA)
     ev_start(at(0), imp, A)
     ev_start(at(0, 30), proc(v, VSSADMIN, "vssadmin delete shadows /all /quiet", parent=imp), A)
     ev_start(at(1, 10), proc(v, WMIC, "wmic shadowcopy delete", parent=imp), A)

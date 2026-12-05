@@ -44,8 +44,11 @@ MAPPING = {
                                                                  "sha256": {"type": "keyword"}}}}}}}}}}}}
 
 FEEDS = {
-    "clickfix": {"name": "BsidesLab ClickFix (fictitious)", "provider": "BsidesLab workshop",
-                 "reference": "Lab-only indicators (.example domains, RFC 5737 addresses)"},
+    "clickfix": {"name": "ROMULUS ClickFix / LegionLoader Oct-2026",
+                 "provider": "Forescout Vedere Labs; Chamindu Pushpika; ANY.RUN",
+                 "reference": "https://www.forescout.com/blog/romulus-analysis-of-a-new-multi-payload-clickfix-delivery-platform/ ; "
+                              "https://cham1ndux.github.io/posts/Inside-a-Romulus-Campaign/ ; "
+                              "https://app.any.run/tasks/71276d44-797d-452f-b62d-9d6f7f259c59/"},
     "sidecopy": {"name": "Seqrite SideCopy/APT36 Apr-2024", "provider": "Seqrite Labs",
                  "reference": "Pakistani APTs Escalate Attacks on Indian Gov. (24 Apr 2024)"},
     "artex": {"name": "ARTEX MMD-0072-2026 / ThreatDefence", "provider": "MalwareMustDie; ThreatDefence",
@@ -82,17 +85,55 @@ def ind(feed, itype, value, conf, desc, tags=(), tlp="CLEAR", mitre=None):
 
 
 def build():
-    # ClickFix - fictitious lab infrastructure
-    for dom, ip, role, conf in ((C2[0], C2[1], "stage-2 and implant C2", "High"),
-                                (EXFIL[0], EXFIL[1], "exfiltration endpoint", "High"),
-                                (LURE[0], LURE[1], "fake CAPTCHA lure host", "High"),
-                                (NEWS[0], NEWS[1], "compromised news site injecting the lure", "Low")):
-        ind("clickfix", "domain-name", dom, conf, f"ClickFix {role}")
-        ind("clickfix", "ipv4-addr", ip, conf, f"ClickFix {role}",
-            tags=("no-auto-block",) if conf == "Low" else ())
-    for path in ("/s.ps1", "/b/syncsvc.bin"):
-        ind("clickfix", "url", f"http://{C2[0]}{path}", "High", "ClickFix payload URL", mitre=["T1105"])
-    ind("clickfix", "file", sha(f"implant-{SEED}"), "High", "syncsvc.exe implant (SHA-256)", mitre=["T1547.001"])
+    # ROMULUS / LegionLoader - published ClickFix infrastructure (Oct 2026).
+    # Real indicators from Forescout Vedere Labs, Chamindu Pushpika and the
+    # referenced ANY.RUN task. The C2/archive domains are the published
+    # indicators; addresses marked lab-assigned in the dataset are not listed
+    # as IPs here (only the domains are authoritative).
+    ind("clickfix", "domain-name", "smashshape.com", "High",
+        "LegionLoader C2 (endpoints /nfront.php and /nback.php)", mitre=["T1071.001"])
+    ind("clickfix", "domain-name", "orbitflownetwork.lol", "High",
+        "ROMULUS Route B encrypted-archive delivery host", mitre=["T1105"])
+    ind("clickfix", "domain-name", "novatrafficcore.lol", "Low",
+        "Earlier observed stager URL family; direct ROMULUS link unconfirmed")
+    for ip, d in (("86.109.75.7", "ROMULUS panel + /s/<token> stager routes (decimal 1450003207)"),
+                  ("96.62.224.81", "ROMULUS ClickFix delivery node (Huntress Custom-GPT campaign)"),
+                  ("23.94.145.8", "ROMULUS delivery host serving S412.msi (decimal 392073480)")):
+        ind("clickfix", "ipv4-addr", ip, "High", f"ROMULUS {d}", mitre=["T1204.004"])
+    for ip in ("151.240.151.223", "23.94.145.224", "93.152.224.118", "2.27.248.127"):
+        ind("clickfix", "ipv4-addr", ip, "Medium", "ROMULUS panel host (not individually analyzed)",
+            tags=("no-auto-block",))
+    ind("clickfix", "url", "http://86.109.75.7/s/6c67e0336a7b", "High",
+        "ROMULUS PowerShell stager route (token 6c67e0336a7b -> LegionLoader)", mitre=["T1059.001"])
+    ind("clickfix", "url", "http://86.109.75.7/s/19481b28bd67", "High",
+        "ROMULUS PowerShell stager route (token 19481b28bd67 -> Stardock route)")
+    ind("clickfix", "url", "https://orbitflownetwork.lol/dl/J8QkZUVJgV.7z", "High",
+        "ROMULUS Route B encrypted archive", mitre=["T1105"])
+    ind("clickfix", "url", "https://smashshape.com/nfront.php", "High",
+        "LegionLoader registration/tasking endpoint")
+    ind("clickfix", "url", "https://smashshape.com/nback.php", "High",
+        "LegionLoader results-reporting endpoint")
+    for digest, desc, conf in (
+            ("1f403ac059f172e99968ce96bd0ef1bd1981070b454e3e5d75a71368c3c8762a",
+             "inflated ~842 MB carrier EXE (reloc padding; decrypts LegionLoader)", "High"),
+            ("4e0941d243c0b16e9019e4f9c5eb0f6e6630af4d44d9677611917450bb2e696e",
+             "LegionLoader stage-2 shellcode", "High"),
+            ("2e3d378d6a842af2404dfcd1dcbfc0df84b01b799b2c8270ddbfe5eb18837762",
+             "LegionLoader stage-3 final PE", "High"),
+            ("3b074d6f9bc399fbb1362aeb6ffe1e02013f10e8fa095fc2b3381d8cec270435",
+             "J8QkZUVJgV.7z outer encrypted archive", "High"),
+            ("4e2955f5f5861a51c07fe386d782a3872cfe1c9e750295daa94626f2bd97d84a",
+             "CarJqRHyOtBu3mI.7z nested encrypted archive", "High"),
+            ("6147d56b5e35d6435d83adb49908c40a97520a0c3379121104816e37cbd1df28",
+             "ROMULUS Route A PowerShell staging script", "High"),
+            ("62ca523863337ac5d6b1c4d9ae262d1b2eb7dd9ca764b702ef719c84b2437a39",
+             "ROMULUS Route B PowerShell staging script", "High"),
+            ("91a22cf3154944897cbcaffc7d20d4596e972d280ee134197d41d8d8eefb0fe2",
+             "ROMULUS Route A trojanized MSI (IconEdit2Turb.msi)", "High"),
+            ("22869e3326fe1de011cd500e666769027126c5c440b76837baf55139f30094e4",
+             "DeElevate64.exe legitimate Stardock host (sideload chain)", "Low")):
+        ind("clickfix", "file", digest, conf, f"ROMULUS/LegionLoader {desc}",
+            mitre=["T1027.001"] if "inflated" in desc else None)
 
     # SideCopy / APT36 - Seqrite, Apr 2024
     ind("sidecopy", "domain-name", SIDE_DOM, "High", "Compromised site hosting SideCopy HTA stagers", mitre=["T1218.005"])

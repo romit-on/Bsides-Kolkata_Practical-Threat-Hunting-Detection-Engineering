@@ -9,11 +9,7 @@ rules the instructors use on screen. The guided hunt walkthroughs themselves
 (queries, pivots, expected results) are **instructor material, delivered live
 during the workshop** — everything you need to follow along is in this repo.
 
-All telemetry is synthetically generated. The ClickFix dataset uses
-fictitious `.example` domains and RFC 5737 IP addresses; the SideCopy/APT36
-dataset replays the *published IOCs* (domains, C2 IPs, ports, file names,
-MD5s) from the referenced Seqrite research — indicators only, never
-contacted. No live malware is included or executed.
+All telemetry is synthetically generated. The ClickFix dataset replays the *published IOCs* of the **ROMULUS** ClickFix delivery platform and its **LegionLoader** chain (Forescout Vedere Labs, Oct 2026; Chamindu Pushpika; the referenced ANY.RUN task) — ROMULUS panel IPs, the decimal-IP stager route, archive names and passwords, file SHA-256s and the C2 user-agent are real published indicators, with lab-assigned RFC 5737 addresses standing in where no real IP was published. The SideCopy/APT36 dataset likewise replays the published Seqrite IOCs; the ARTEX dataset replays the published MMD-0072-2026 / ThreatDefence / CrowdStrike indicators. Indicators are written into log records only, and **no live infrastructure is included or executed**.
 
 ---
 
@@ -21,7 +17,7 @@ contacted. No live malware is included or executed.
 
 * **Elasticsearch & Kibana (v8.15.3):** Pre-configured local SIEM via Docker Compose.
 * **Synthetic Attack Datasets (`generator/`):** Four scenario packs, ~25,000 events in total — Windows Sysmon, Security, PowerShell, Defender and proxy, plus IIS access, Entra sign-in and MySQL audit logs — with realistic false positives mixed in:
-  * **ClickFix core dataset** — a fake-CAPTCHA / `Win+R` intrusion chain on `WS-FIN-07`.
+  * **ClickFix core dataset** — a fake-CAPTCHA / `Win+R` intrusion chain on `WS-FIN-07`, replaying the published **ROMULUS** platform's "Route B": decimal-IP stager route, encrypted 7z archive chain from `orbitflownetwork.lol`, the ~842 MB inflated carrier, **LegionLoader** C2 (`smashshape.com` `/nfront.php`/`/nback.php`, Vivaldi user-agent) and Run/RunOnce persistence — every domain, host, route, archive password and SHA-256 is a real published indicator you can pivot on in OSINT.
   * **SideCopy / APT36 add-on** — the Pakistani APT campaigns from the Seqrite research (Apr 2024) on two government workstations, using the article's IOCs — compromised domains, AllaKore/Crimson C2s, dropped file names and MD5 hashes.
   * **Shadow copy (T1490) scenario** — ransomware preparation on an already-compromised host, plus deliberate false positives (a backup job, an IT admin).
   * **ARTEX scenario** — an agentic AI attack framework against an IIS/PHP/MySQL customer portal (`SRV-WEB-01`): application reading, fixed-rhythm password spray, forged-token login abuse, a DB-written web shell (recorded only as a `mysqld.exe` file-write — no payload), a WinRM pivot to the SQL server, and VAPOR PANDA's follow-through there: a renamed `svchost.exe` side-loading the BLOODALCHEMY loader and beaconing to its real published C2 domains (CrowdStrike, Oct 2026 — indicators only, never contacted). Attacker IPs/user-agents replay the published ARTEX IOCs (MMD-0072-2026, ThreatDefence). Clean "twin" false positives are included: an uptime monitor, an authorised vuln scan, a developer reading source maps, Web Deploy publishing PHP, and the portal shelling out to ImageMagick.
